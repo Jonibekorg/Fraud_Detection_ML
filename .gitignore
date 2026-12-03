@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.DS_Store
+
+# Course data stays local. Do not publish transaction files.
+data/*.csv
+data/*.parquet
