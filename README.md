@@ -4,6 +4,8 @@ Unsupervised anomaly detection for card transactions. The model does not learn f
 
 **Author:** Jonibek Ergashev
 
+**[Live demo: fraud alert desk](https://fraud-alert-desk.vercel.app)** (source in [`web/`](web/)). Choose how many payments the team can check and see how many frauds are caught. It publishes scores and ranks only, no transactions.
+
 ## Problem
 
 `train.csv` has no labels (60,001 rows). `val.csv` has 49 frauds out of 10,000 rows (0.49%) and is used only to compare models and set the review threshold. `test.csv` has 30,001 unlabeled rows; every row gets a score.

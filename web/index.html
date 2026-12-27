@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fraud alert desk</title>
+<meta name="description" content="Ten thousand card payments, 49 of them fraud. Choose how many the team can check and see how many an unsupervised model catches.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17102b);--ink:light-dark(#24124a,#f0ebfb);--soft:light-dark(#61547f,#b9aed6);--rule:light-dark(#ddd4ee,#3b2f5e);
+--field:light-dark(#dccff3,#2a1d4f);--cell:light-dark(#f3edfc,#403168);--on:light-dark(#5b35b5,#a98bf0);--red:light-dark(#d9102e,#ff4d63);--track:light-dark(#efe9f8,#2a1f4a)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk","Segoe UI",sans-serif;overflow-x:clip}
+.in{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}.w{max-width:1240px;margin-inline:auto}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,54px);max-width:19ch}h2{font-size:clamp(27px,3vw,38px)}h3{font-size:20px;letter-spacing:-.01em}
+p{margin:0;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+button{font:inherit;font-size:16px;font-weight:600;line-height:1.2;color:inherit;min-height:44px;padding:10px 16px;cursor:pointer;border-radius:5px;border:1.5px solid var(--on);background:none}
+button:hover{background:var(--on);color:light-dark(#fff,#17102b)}
+:focus-visible{outline:3px solid #ff9d1c;outline-offset:3px}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--on)}
+
+.desk{background:var(--field);padding-block:30px 34px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px 56px;align-items:end}
+.ask label{display:block;font-size:18px;font-weight:600}.ask output{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.ask div{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+#grid,#strip{display:block;width:100%}.cap{font-size:15px;font-weight:600;margin:20px 0 6px}.cap+canvas+.cap{margin-top:12px}
+.key{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;margin-top:10px}.key i{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;background:var(--c);border:2px solid var(--b,var(--c))}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+.out>div{padding:20px 24px 22px 0}.out>div+div{border-left:1px solid var(--rule);padding-left:24px}
+.out b{display:block;font-size:clamp(38px,5.4vw,66px);line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.out .r b{color:var(--red)}
+.out span{display:block;margin-top:6px;font-size:16px;line-height:1.35}
+
+section{padding-block:clamp(38px,5vw,70px)}section+section{border-top:1px solid var(--rule)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 64px;align-items:start}.two p{margin-top:12px;color:var(--soft)}
+.bars{display:grid;gap:16px}.bars div>div{display:flex;justify-content:space-between;gap:12px}.bars b{font-weight:600}
+.track{height:28px;background:var(--track);margin-top:5px}.track i{display:block;height:100%;background:var(--soft);transition:width .15s}.me .track i{background:var(--on)}
+.try{display:grid;gap:10px}.sl{display:grid;grid-template-columns:44px minmax(0,1fr) 56px;gap:12px;align-items:center}.sl label{font-weight:600}.sl output{text-align:right;font-variant-numeric:tabular-nums}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.verdict{margin-top:14px;padding:18px 20px;background:var(--field)}.verdict b{display:block;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.02em}.verdict.hot b{color:var(--red)}.verdict span{font-size:16px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:9px 14px 9px 0;text-align:left;border-bottom:1px solid var(--rule)}th{font-size:15px;font-weight:600}.n{text-align:right}
+tr.pick td{font-weight:700}
+.lim{columns:2;column-gap:56px;margin:22px 0 0;padding-left:20px}.lim li{break-inside:avoid;margin-bottom:12px;padding-left:4px}
+footer{background:light-dark(#24124a,#0e0920);color:#efe9fb;padding-block:28px;font-size:15px}footer p+p{margin-top:8px}
+@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}.lim{columns:1}}
+@media(max-width:560px){.out>div{padding:14px 10px 16px 0}.out>div+div{padding-left:10px}.out span{font-size:14px}table{font-size:14px}th,td{padding-right:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="desk in"><div class="w">
+  <div class="top">
+    <h1>49 of these 10,000 card payments are fraud. Which ones do you check?</h1>
+    <div class="ask"><label for="k">The team can check <output id="kv">100</output> payments today</label>
+      <input type="range" id="k" min="0" max="100" value="43"><div><span>10</span><span>2,000</span></div></div>
+  </div>
+  <p class="cap">The first 100, enlarged</p>
+  <canvas id="strip" aria-hidden="true"></canvas>
+  <p class="cap">All 10,000</p>
+  <canvas id="grid" role="img" aria-label="Ten thousand payments, ordered from most to least suspicious"></canvas>
+  <div class="key"><span>Each square is one payment, most suspicious first.</span><span><i style="--c:var(--on)"></i>Checked</span><span><i style="--c:var(--red)"></i>Fraud, caught</span><span><i style="--c:transparent;--b:var(--red)"></i>Fraud, missed</span></div>
+</div></div>
+<div class="in" aria-live="polite"><div class="w out">
+  <div><b id="caught">41</b><span id="caughtt">of 49 frauds caught</span></div>
+  <div class="r"><b id="missed">8</b><span>frauds missed</span></div>
+  <div><b id="honest">59</b><span>honest customers checked for nothing</span></div>
+</div></div>
+
+<section class="in"><div class="w two">
+  <div><h2>The order is what matters</h2>
+    <p>Only 1 payment in 200 is fraud, so a model that says "never fraud" is 99.5% right and useless. This one ranks payments by how unusual they are, and the team works from the top.</p>
+    <p>It never saw a fraud label while training. At 100 checks it catches 84% of the frauds and 76% of the stolen money.</p></div>
+  <div class="bars" id="bars"></div>
+</div></section>
+
+<section class="in"><div class="w two">
+  <div><h2>Score a payment yourself</h2>
+    <p>These are the eight inputs the model uses. The bank hides what they mean, so they only have codes. Zero is close to a normal payment.</p>
+    <p>The real model, 200 random trees, runs in your browser. Fraud is easy to separate from the crowd with a few random cuts, and that is what makes its score high.</p>
+    <div class="verdict" id="verdict" role="status"><b id="vt">Loading the model</b><span id="vs"></span></div></div>
+  <div class="try"><div class="pre"><button data-p="normal">Typical payment</button><button data-p="fraud">Typical fraud</button><button data-p="missed">Like one it missed</button></div><div id="sl" style="display:grid;gap:2px"></div></div>
+</div></section>
+
+<section class="in"><div class="w two">
+  <div><h2>Choosing eight inputs doubled the result</h2>
+    <p>Eight detectors were compared on the same 10,000 labelled payments. With all 33 inputs, most random cuts land where fraud looks normal. Keeping the eight that separate fraud best lifted the winner from 0.39 to 0.80.</p>
+    <p>Those eight were picked using the labelled payments, so 0.80 may be a little optimistic.</p></div>
+  <div class="scroll"><table><thead><tr><th>Detector</th><th class="n">PR-AUC</th><th class="n">Frauds in top 100</th></tr></thead><tbody id="cmp"></tbody></table></div>
+</div></section>
+
+<section class="in"><div class="w">
+  <h2>What it can't do</h2>
+  <ul class="lim"><li>Eight frauds look like ordinary payments. A model that sees one payment at a time, without the card's history, ranks them low. The last one is found only after about 7,300 checks.</li><li>More checks stop helping: going from 100 to 1,000 finds just two more frauds.</li><li>Some honest customers with unusual payments take up places in the queue. The score should order the work, never block a card.</li><li>If fraud or spending habits change, the cut-off has to be checked again.</li></ul>
+</div></section>
+</main>
+<footer class="in"><div class="w"><p>Built by Jonibek Ergashev with Python and scikit-learn. <a href="https://github.com/Jonibekorg/Fraud_Detection_ML">Code and full analysis on GitHub</a></p>
+<p>Results are for the 10,000 labelled validation payments of the course dataset, whose inputs are anonymised. This page contains scores and ranks only, no payments.</p></div></footer>
+
+<script src="data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),D=window.DATA,F=new Set(D.fraud),N=D.scores.length,fmt=n=>n.toLocaleString('en');
+const cv=$('grid'),g=cv.getContext('2d');
+let k=100;
+const toK=v=>{const x=10*Math.pow(200,v/100);return x<100?Math.round(x/5)*5:x<500?Math.round(x/10)*10:Math.round(x/50)*50};
+const colour=v=>{const s=document.createElement('i');s.style.cssText='position:absolute;color:var('+v+')';document.body.append(s);const c=getComputedStyle(s).color;s.remove();return c};
+function draw(){
+  const w=cv.clientWidth,dpr=Math.min(devicePixelRatio||1,2),cols=w>900?200:w>560?125:100,rows=N/cols,s=w/cols,h=s*rows;
+  cv.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+  const off=colour('--cell'),on=colour('--on'),red=colour('--red'),bg=colour('--field'),gap=s>5?1:.6;
+  for(let i=0;i<N;i++){g.fillStyle=i<k?on:off;g.fillRect(i%cols*s,(i/cols|0)*s,s-gap,s-gap)}
+  const m=Math.max(s*1.9,8);
+  for(const i of D.fraud){const x=(i%cols+.5)*s,y=((i/cols|0)+.5)*s,q=i<k?s-gap:m;
+    if(i<k){g.fillStyle=red;g.fillRect(i%cols*s,(i/cols|0)*s,s-gap,s-gap)}
+    else{const X=Math.min(Math.max(x-q/2,1),w-q-1),Y=Math.min(Math.max(y-q/2,1),h-q-1);g.fillStyle=bg;g.fillRect(X,Y,q,q);g.strokeStyle=red;g.lineWidth=2;g.strokeRect(X,Y,q,q)}}
+}
+function strip(){
+  const c=$('strip'),x=c.getContext('2d'),w=c.clientWidth,dpr=Math.min(devicePixelRatio||1,2),cols=w>900?50:25,s=w/cols,h=s*100/cols,gap=2;
+  c.style.height=h+'px';c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+  const on=colour('--on'),off=colour('--cell'),red=colour('--red');
+  for(let i=0;i<100;i++){const X=i%cols*s,Y=(i/cols|0)*s,f=F.has(i);x.fillStyle=i<k?(f?red:on):off;x.fillRect(X,Y,s-gap,s-gap);
+    if(f&&i>=k){x.strokeStyle=red;x.lineWidth=2;x.strokeRect(X+1,Y+1,s-gap-2,s-gap-2)}}
+}
+const below=(a,n)=>a.filter(r=>r<n).length;
+function update(){
+  const c=below(D.fraud,k);
+  $('kv').textContent=fmt(k);$('k').setAttribute('aria-valuetext',k+' payments');$('caught').textContent=c;$('missed').textContent=49-c;$('honest').textContent=fmt(k-c);
+  const rows=[['This model',c,'me'],['Checking the largest payments first',below(D.fraudByAmount,k)],['Checking at random, on average',k*49/N]];
+  $('bars').innerHTML=`<h3>Frauds caught with ${fmt(k)} checks</h3>`+rows.map(r=>`<div class="${r[2]||''}"><div><b>${r[0]}</b><span>${r[1]<10&&r[1]%1?r[1].toFixed(1):Math.round(r[1])} of 49</span></div><div class="track"><i style="width:${r[1]/49*100}%"></i></div></div>`).join('');
+  draw();strip();if(forest)judge();
+}
+$('k').oninput=()=>{k=toK(+$('k').value);update()};
+
+/* the Isolation Forest itself */
+let forest=null;const NAMES=['V17','V14','V12','V11','V10','V16','V4','V3'];
+const P={normal:[-.05,.05,.14,-.05,-.09,.07,-.01,.17],fraud:[-5.14,-6.44,-5.21,3.37,-3.94,-2.69,4.27,-5],missed:[0,0,-.6,-.9,-.1,.5,1.4,.5]};
+$('sl').innerHTML=NAMES.map((n,i)=>`<div class="sl"><label for="v${i}">${n}</label><input type="range" id="v${i}" min="-12" max="12" step="0.1"><output id="o${i}"></output></div>`).join('');
+function score(v){
+  const x=v.map((a,i)=>(a-forest.center[i])/forest.scale[i]);let t=0;
+  for(const r of forest.roots){let i=0;while(forest.feature[r+i]>=0)i=x[forest.feature[r+i]]<=forest.threshold[r+i]?i+1:forest.right[r+i];t+=forest.leaf[r+i]}
+  return Math.pow(2,-t/(forest.roots.length*forest.c));
+}
+function judge(){
+  const v=NAMES.map((_,i)=>+$('v'+i).value);v.forEach((x,i)=>$('o'+i).textContent=x.toFixed(1));
+  if(!forest)return;
+  const s=score(v),rank=D.scores.filter(q=>q>s).length+1,hot=rank<=k;
+  $('verdict').classList.toggle('hot',hot);
+  $('vt').textContent=hot?`Number ${fmt(rank)} in the queue. Checked today.`:`Number ${fmt(rank)} in the queue. Not checked.`;
+  $('vs').textContent=`Anomaly score ${s.toFixed(3)}. With ${fmt(k)} checks, the cut-off is ${D.scores[k-1].toFixed(3)}.`;
+}
+const preset=p=>{P[p].forEach((x,i)=>$('v'+i).value=x);judge()};
+$('sl').addEventListener('input',judge);document.querySelector('.pre').addEventListener('click',e=>{if(e.target.dataset.p)preset(e.target.dataset.p)});
+preset('fraud');
+fetch('forest.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(f=>{forest=f;judge()}).catch(()=>{$('vt').textContent='The model could not load';$('vs').textContent='Check your connection and reload the page.'});
+
+$('cmp').innerHTML=[['Isolation Forest, 8 inputs',.802,41,1],['Isolation Forest, all inputs',.389,26],['Ensemble',.387,26],['PCA reconstruction',.261,23],['Autoencoder',.183,19],['One-Class SVM',.135,21],['Robust z-score',.089,12],['Local Outlier Factor',.059,9],['Largest amount first',.007,2],['Random order',.006,0]].map(r=>`<tr class="${r[3]?'pick':''}"><td>${r[0]}</td><td class="n">${r[1].toFixed(3)}</td><td class="n">${r[2]}</td></tr>`).join('');
+const ro=new ResizeObserver(()=>{draw();strip()});ro.observe(cv.parentElement);
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{draw();strip()});
+k=toK(43);update();
+}
+</script>
+</body>
+</html>
